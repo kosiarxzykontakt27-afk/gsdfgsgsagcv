@@ -12,9 +12,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
-      - run: unzip -o -q fs-nuker.zip
-      - run: cd fs-nuker && gradle build --no-daemon
+      - name: Rozpakuj
+        run: |
+          ls -la
+          find . -maxdepth 1 -iname '*.zip*' -exec unzip -o -q {} \;
+      - name: Build
+        run: |
+          F="$(find . -name build.gradle | head -n 1)"
+          if [ -z "$F" ]; then echo "Brak zipa z modem w repozytorium"; exit 1; fi
+          cd "$(dirname "$F")"
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: fs-nuker
-          path: fs-nuker/build/libs/*.jar
+          path: '**/build/libs/*.jar'
